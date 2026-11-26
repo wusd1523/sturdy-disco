@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亿航 EH216-S 载人 eVTOL · 调研分析与安全分析</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  :root{
+    --paper:#F6F7F8;
+    --card:#FFFFFF;
+    --ink:#1B2730;
+    --ink-soft:#46565F;
+    --line:#D9E0E5;
+    --line-soft:#E8EDF0;
+    --navy:#16324A;
+    --navy-2:#1F4663;
+    --steel:#2E7DAF;
+    --steel-soft:#E8F1F7;
+    --green:#2E8B6F;
+    --green-soft:#E7F2EE;
+    --amber:#C97A1E;
+    --amber-soft:#F9F0E2;
+    --red:#B83A2E;
+    --red-soft:#F9E9E7;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--steel);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img{max-width:100%;display:block}
+
+  /* ===== 顶部导航 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:50;background:var(--navy);
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .topbar-inner{
+    max-width:1120px;margin:0 auto;padding:0 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  .brand{color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em;padding:16px 0}
+  .brand span{color:#9FC6DE;font-weight:400;font-size:13px;margin-left:8px}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .tab-btn{
+    appearance:none;border:0;background:transparent;color:#C9D8E2;cursor:pointer;
+    font-family:inherit;font-size:14px;padding:16px 18px;border-bottom:2px solid transparent;
+  }
+  .tab-btn.active{color:#fff;border-bottom-color:#6FB6DC;font-weight:500}
+  .tab-btn:hover{color:#fff}
+
+  /* ===== 封面 Hero ===== */
+  .hero{position:relative;color:#fff;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;background:url("https://aka.doubaocdn.com/s/OuC0x04D9T") center/cover;filter:saturate(.9)}
+  .hero-mask{position:absolute;inset:0;background:linear-gradient(105deg,rgba(15,35,52,.94) 0%,rgba(15,35,52,.78) 48%,rgba(15,35,52,.42) 100%)}
+  .hero-inner{position:relative;max-width:1120px;margin:0 auto;padding:72px 24px 56px}
+  .hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;color:#9FC6DE;text-transform:uppercase;margin-bottom:22px}
+  .hero-eyebrow::before{content:"";width:28px;height:1px;background:#6FB6DC}
+  .hero h1{font-size:clamp(28px,4.6vw,46px);font-weight:900;line-height:1.25;letter-spacing:.01em;max-width:18em}
+  .hero p.lead{margin-top:18px;max-width:62ch;color:#D7E4EC;font-size:16px}
+  .hero-meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px}
+  .hero-meta .meta-item{border-left:2px solid #6FB6DC;padding-left:14px}
+  .hero-meta .meta-item .k{font-size:12px;color:#9FC6DE;letter-spacing:.08em}
+  .hero-meta .meta-item .v{font-size:15px;font-weight:500;margin-top:2px}
+
+  /* ===== 布局容器 ===== */
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .view{display:none;padding:48px 0 80px}
+  .view.active{display:block}
+
+  /* 章节 */
+  .section{margin-top:56px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:26px}
+  .sec-num{font-family:var(--mono);font-size:14px;color:var(--steel);font-weight:700}
+  .sec-head h2{font-size:clamp(21px,2.6vw,27px);font-weight:700;color:var(--navy)}
+  .sec-head .sec-sub{margin-left:auto;font-size:13px;color:var(--ink-soft)}
+  .sec-intro{color:var(--ink-soft);max-width:72ch;margin-bottom:24px}
+
+  /* 卡片网格 */
+  .grid{display:grid;gap:18px}
+  .grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+  .card h3{font-size:16px;color:var(--navy);margin-bottom:10px;font-weight:700}
+  .card p{font-size:14px;color:var(--ink-soft)}
+  .card ul{margin:6px 0 0 18px;font-size:14px;color:var(--ink-soft)}
+  .card ul li{margin:6px 0}
+
+  /* 参数条 */
+  .spec-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .spec{background:var(--card);padding:18px 20px}
+  .spec .num{font-size:24px;font-weight:700;color:var(--navy);font-family:var(--mono)}
+  .spec .num small{font-size:13px;font-weight:400;color:var(--ink-soft)}
+  .spec .lab{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
+
+  /* 图文 */
+  .figure{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+  .figure img{width:100%;height:100%;object-fit:cover}
+  .figure figcaption{padding:12px 16px;font-size:12.5px;color:var(--ink-soft);border-top:1px solid var(--line-soft)}
+  .figure-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:stretch}
+
+  /* 对照双栏 */
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .vs .col{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .vs .col-head{padding:14px 20px;font-weight:700;font-size:15px}
+  .vs .col.good .col-head{background:var(--green-soft);color:var(--green)}
+  .vs .col.warn .col-head{background:var(--amber-soft);color:var(--amber)}
+  .vs .col ul{padding:16px 20px 16px 36px;font-size:14px;color:var(--ink-soft)}
+  .vs .col ul li{margin:8px 0}
+
+  /* 表格 */
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+  thead th{background:var(--navy);color:#fff;text-align:left;padding:12px 14px;font-weight:500;white-space:nowrap}
+  tbody td{padding:12px 14px;border-top:1px solid var(--line-soft);vertical-align:top;color:var(--ink-soft)}
+  tbody td:first-child{color:var(--ink);font-weight:500}
+  tbody tr:nth-child(even){background:#FAFBFC}
+
+  /* 风险徽章 */
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+  .b-high{background:var(--red-soft);color:var(--red)}
+  .b-mid{background:var(--amber-soft);color:var(--amber)}
+  .b-low{background:var(--green-soft);color:var(--green)}
+
+  /* SWOT */
+  .swot{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .swot .quad{border:1px solid var(--line);border-radius:10px;padding:20px}
+  .swot .quad h3{font-size:15px;margin-bottom:10px}
+  .swot .quad ul{margin-left:18px;font-size:13.5px;color:var(--ink-soft)}
+  .swot .quad li{margin:6px 0}
+  .q-s{border-left:3px solid var(--green)}
+  .q-w{border-left:3px solid var(--red)}
+  .q-o{border-left:3px solid var(--steel)}
+  .q-t{border-left:3px solid var(--amber)}
+
+  /* 时间线 */
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .tl-node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;position:relative}
+  .tl-node .tl-date{font-family:var(--mono);font-size:13px;color:var(--steel);font-weight:700}
+  .tl-node h3{font-size:15px;color:var(--navy);margin:8px 0 6px}
+  .tl-node p{font-size:13px;color:var(--ink-soft)}
+
+  /* FTA 故障树 */
+  .fta{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:28px 20px;overflow-x:auto}
+  .fta-tree{min-width:560px}
+  .fta-top{display:flex;justify-content:center;margin-bottom:8px}
+  .fta-event{border:1.5px solid var(--navy);border-radius:8px;padding:12px 20px;background:var(--steel-soft);text-align:center;font-weight:700;color:var(--navy);font-size:14px}
+  .fta-gate{text-align:center;color:var(--ink-soft);font-family:var(--mono);font-size:12px;margin:10px 0}
+  .fta-level{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .fta-branch{border:1px solid var(--line);border-radius:8px;padding:14px}
+  .fta-branch h4{font-size:13.5px;color:var(--navy);margin-bottom:8px}
+  .fta-branch ul{margin-left:16px;font-size:12.5px;color:var(--ink-soft)}
+  .fta-branch li{margin:5px 0}
+
+  /* 安全设计条目 */
+  .safe-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .safe-item{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+  .safe-item .ico{flex:0 0 38px;width:38px;height:38px;border-radius:9px;background:var(--steel-soft);display:flex;align-items:center;justify-content:center}
+  .safe-item .ico svg{width:20px;height:20px;stroke:var(--steel);fill:none;stroke-width:1.8}
+  .safe-item h3{font-size:15px;color:var(--navy);margin-bottom:6px}
+  .safe-item p{font-size:13.5px;color:var(--ink-soft)}
+
+  /* 结论条 */
+  .conclusion{background:var(--navy);color:#EAF2F7;border-radius:12px;padding:30px 28px;margin-top:40px}
+  .conclusion h2{color:#fff;font-size:19px;margin-bottom:12px}
+  .conclusion p{color:#CFDDE6;font-size:14.5px;max-width:76ch}
+
+  /* 参考资料 */
+  .refs{font-size:13px;color:var(--ink-soft)}
+  .refs li{margin:10px 0;list-style:none;padding-left:26px;position:relative}
+  .refs li::before{content:counter(ref);counter-increment:ref;position:absolute;left:0;font-family:var(--mono);color:var(--steel)}
+  .refs{counter-reset:ref}
+
+  .note{font-size:12.5px;color:var(--ink-soft);margin-top:12px}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--ink-soft);font-size:12.5px}
+
+  /* 响应式 */
+  @media (max-width:768px){
+    .hero-inner{padding:48px 20px 40px}
+    .vs,.swot{grid-template-columns:1fr}
+    .timeline{grid-template-columns:1fr 1fr}
+    .sec-head .sec-sub{display:none}
+    .topbar-inner{padding:0 16px}
+    .brand span{display:none}
+  }
+  @media (max-width:480px){
+    .timeline{grid-template-columns:1fr}
+    .spec-strip{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">EH216-S 课程作业<span>飞行汽车技术基础 · 系统安全工程</span></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-view="research" role="tab">作业一 · 调研与分析</button>
+      <button class="tab-btn" data-view="safety" role="tab">作业二 · 安全分析</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== 封面 ===== -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-mask"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Fundamentals of Flying Vehicle Technology / Automated Vehicle Safety</div>
+    <h1>亿航智能 EH216-S 载人 eVTOL<br>全方位调研分析与系统安全分析</h1>
+    <p class="lead">选题为亿航智能（EHang）自主研发的无人驾驶载人电动垂直起降航空器 EH216-S。本页面分两个视图：作业一完成产品方案、关键技术、应用场景与技术 / 市场可行性调研；作业二沿用同一机型，按系统安全工程方法完成危害识别、FMEA、故障树与残余风险分析。</p>
+    <div class="hero-meta">
+      <div class="meta-item"><div class="k">构型</div><div class="v">8 轴 16 桨 · 纯电多旋翼</div></div>
+      <div class="meta-item"><div class="k">载客</div><div class="v">2 座 · 无人驾驶</div></div>
+      <div class="meta-item"><div class="k">适航状态</div><div class="v">CAAC 四证齐全</div></div>
+      <div class="meta-item"><div class="k">最大航程 / 航时</div><div class="v">30 km / 25 min</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- ==================== 视图一：调研与分析 ==================== -->
+<!-- ============================================================ -->
+<main class="view active" id="view-research">
+<div class="wrap">
+
+  <!-- 1 产品概览 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">01</span><h2>产品概览与企业背景</h2><span class="sec-sub">Overview</span></div>
+    <div class="figure-row">
+      <figure class="figure">
+        <img src="https://aka.doubaocdn.com/s/BE9xydPY0t" alt="EH216-S 展厅正面实拍">
+        <figcaption>EH216-S 整机正面（展厅实拍）：双人座舱、八组可折叠机臂与十六副旋翼。</figcaption>
+      </figure>
+      <div class="card">
+        <h3>机型定位</h3>
+        <p>EH216-S 是亿航智能面向城市空中交通（UAM）研发的载人级自动驾驶 eVTOL，采用多旋翼分布式电推进构型，依靠预设航线自主飞行，无需跑道与机载驾驶员，主要在低空空域执行点对点载人飞行任务。</p>
+        <h3 style="margin-top:16px">企业背景</h3>
+        <p>亿航智能控股有限公司（EHang，纳斯达克代码 EH）总部位于广州，是国内较早布局载人级无人驾驶航空器与城市空中交通运营的企业；EH216-S 为其旗舰载人机型，已在中国多地开展空中游览、城市试点与政企任务飞行。</p>
+      </div>
+    </div>
+
+    <div class="spec-strip" style="margin-top:18px">
+      <div class="spec"><div class="num">30 <small>km</small></div><div class="lab">最大航程</div></div>
+      <div class="spec"><div class="num">25 <small>min</small></div><div class="lab">最大航时</div></div>
+      <div class="spec"><div class="num">130 <small>km/h</small></div><div class="lab">最大设计速度</div></div>
+      <div class="spec"><div class="num">650 <small>kg</small></div><div class="lab">最大起飞重量（专用条件口径）</div></div>
+      <div class="spec"><div class="num">2 <small>座</small></div><div class="lab">载客 / 最大载荷约 220 kg</div></div>
+      <div class="spec"><div class="num">16 <small>桨</small></div><div class="lab">8 轴同轴双旋翼</div></div>
+      <div class="spec"><div class="num">6.05×5.73×1.93 <small>m</small></div><div class="lab">长 × 宽 × 高</div></div>
+      <div class="spec"><div class="num">200 <small>m AGL</small></div><div class="lab">使用高度上限（MSL 3000 m）</div></div>
+    </div>
+    <p class="note">参数来源：中国民航局《亿航 EH216-S 型无人驾驶航空器系统专用条件》及亿航智能公开产品资料；最大起飞重量另有 620 kg 的宣传口径，本页以专用条件 650 kg 为准。</p>
+  </section>
+
+  <!-- 2 总体方案 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">02</span><h2>总体方案与系统组成</h2><span class="sec-sub">System Architecture</span></div>
+    <p class="sec-intro">EH216-S 为纯电多旋翼构型：座舱居中，八组机臂环绕布置，每组机臂上下同轴布置一副旋翼，共 16 副桨；整机由飞行器本体、飞控、能源、感知导航、通信链路与地面指挥平台共同构成无人驾驶航空器系统。</p>
+    <div class="figure-row">
+      <figure class="figure">
+        <img src="https://aka.doubaocdn.com/s/F5zvA0uy1I" alt="EH216-S 停机坪正面实拍">
+        <figcaption>停机坪正面：开启的舱门、环抱式旋翼布局与滑橇式起落架。</figcaption>
+      </figure>
+      <div class="grid cols-2" style="gap:14px">
+        <div class="card"><h3>飞行器本体</h3><p>碳纤维轻量化机体、双人座舱、可折叠机臂与滑橇起落架；旋翼下置形成托举式布局。</p></div>
+        <div class="card"><h3>飞控系统</h3><p>多套飞控计算机冗余配置并带表决机制，完成姿态稳定、航线跟踪与故障状态下的控制重分配。</p></div>
+        <div class="card"><h3>动力电池与 BMS</h3><p>分组布置的航空动力电池配合电池管理系统，监控电压、电流、温度并进行热管理与充放电保护。</p></div>
+        <div class="card"><h3>感知与导航</h3><p>融合 GNSS、视觉与测距传感器，提供定位、姿态与障碍物感知信息，支撑自主航线飞行。</p></div>
+        <div class="card"><h3>通信链路</h3><p>通过 4G / 5G 无线链路与地面指挥调度平台实时联动，回传飞行状态并接收监控与调度指令。</p></div>
+        <div class="card"><h3>地面指挥平台</h3><p>地面站对航空器进行航前检查、航线监控、集群调度与应急处置，是无人驾驶运行体系的组成部分。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 关键技术 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">03</span><h2>关键技术拆解</h2><span class="sec-sub">Key Technologies</span></div>
+    <div class="grid cols-3">
+      <div class="card"><h3>分布式电推进</h3><p>八轴十六桨分散布置，单轴 / 单电机失效时其余动力可通过推力重分配维持可控飞行；纯电驱动省去发动机与传动链条，结构紧凑、振动与噪声相对可控。</p></div>
+      <div class="card"><h3>自动驾驶飞控与航线规划</h3><p>按预先审批的航线自主完成垂直起降、巡航与降落；飞控内置故障诊断与决策逻辑，可在异常状态下自主选择续飞或就近应急降落，规避人工临场操作失误。</p></div>
+      <div class="card"><h3>多传感器融合感知</h3><p>组合卫星定位、视觉与测距类传感器，在城市环境中提供定位与周围障碍信息；关键传感器采用冗余配置，降低单一传感器失效带来的感知缺口。</p></div>
+      <div class="card"><h3>航空动力电池与热管理</h3><p>动力电池分组供电并配合 BMS 监控；支持快充，围绕过充过放、温度异常与电池组之间的热隔离设计安全边界。电池能量密度仍是续航的主要约束。</p></div>
+      <div class="card"><h3>地面指挥与集群调度</h3><p>地面平台集中监控单机位置、姿态、电量与链路状态，支持航线审批、空域协调与多机调度；载人无人驾驶运行对地面监控的连续性与链路可靠性要求较高。</p></div>
+      <div class="card"><h3>适航符合性设计</h3><p>机型按 CAAC 针对无人驾驶载人航空器的专用条件开展符合性验证，围绕故障容错、应急降落、通信失效与地面人员安全建立设计与验证证据链。</p></div>
+    </div>
+  </section>
+
+  <!-- 4 应用场景 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">04</span><h2>应用场景与运行约束</h2><span class="sec-sub">Scenarios &amp; Constraints</span></div>
+    <div class="grid cols-3">
+      <div class="card"><h3>空中游览观光</h3><p>景区、滨水与城市地标上空的载人观光飞行，是当前 EH216-S 最成熟、落地最多的场景，可提供俯瞰视角的短途空中体验。</p></div>
+      <div class="card"><h3>城市短途通勤</h3><p>面向点对点短途出行，在起降点之间跨越地面交通拥堵，适用于固定航线、距离较短的城市内或城市群接驳。</p></div>
+      <div class="card"><h3>医疗与应急转运</h3><p>在合规与航线保障前提下，用于急需药品、样本或轻型物资的快速空中转运，以及应急救援中的人员投送与空中勘察。</p></div>
+      <div class="card"><h3>警用与巡查任务</h3><p>已出现警用载人 / 载人巡查用途，承担城市上空巡逻、现场观察与任务投送等政企任务飞行。</p></div>
+      <div class="card"><h3>海岛与景区通勤</h3><p>在岛屿、湖泊、山地景区等地面绕行距离长的区域，承担点对点短距离空中连接，缩短地面通行时间。</p></div>
+      <div class="card"><h3>运行约束条件</h3><ul><li>需在批准的低空空域与航线上运行；</li><li>依赖 vertiport 类起降点与地面保障；</li><li>受大风、降雨、低能见度等气象条件限制；</li><li>需控制旋翼噪声对地面区域的影响。</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 5 技术可行性 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">05</span><h2>技术可行性分析</h2><span class="sec-sub">Technical Feasibility</span></div>
+    <div class="vs">
+      <div class="col good">
+        <div class="col-head">可行基础与设计优势</div>
+        <ul>
+          <li>多旋翼分布式动力具备动力冗余，单轴失效后可通过推力重分配维持可控飞行；</li>
+          <li>垂直起降，无需跑道，对起降场地要求相对低；</li>
+          <li>预设航线自动驾驶，减少人为操作与临场判断带来的失误；</li>
+          <li>飞控、动力、传感器、电池等关键部件采用全备份思路，故障时备份无缝接管；</li>
+          <li>纯电驱动，运行噪声与排放较低，适合城市与景区周边环境；</li>
+          <li>已通过 CAAC 型号合格、生产许可与适航审定，设计与生产体系获得官方验证。</li>
+        </ul>
+      </div>
+      <div class="col warn">
+        <div class="col-head">技术短板与约束</div>
+        <ul>
+          <li>受动力电池能量密度限制，航程约 30 km、航时约 25 min，难以承担中长途出行；</li>
+          <li>纯多旋翼构型巡航效率有限，飞行速度与升限受限；</li>
+          <li>抗大风、雷雨、低能见度等恶劣天气能力较弱，运行包线较窄；</li>
+          <li>城市峡谷环境下卫星定位易受遮挡，感知与避障可靠性面临挑战；</li>
+          <li>电池热失控抑制、长寿命循环与快充后的性能衰减仍需持续工程验证；</li>
+          <li>起降点、充电保障与空域管理等配套基础设施尚在建设阶段。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 市场可行性 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">06</span><h2>市场可行性分析</h2><span class="sec-sub">Market Feasibility</span></div>
+    <div class="grid cols-3" style="margin-bottom:18px">
+      <div class="card"><h3>商业模式</h3><p>以运营商采购航空器并提供载人飞行服务为主，典型收入包括景区 / 城市空中游览包机、固定航线短途接驳、政企任务飞行（巡查、应急、演练），以及面向体验与展示的飞行服务。</p></div>
+      <div class="card"><h3>产业链位置</h3><p>上游覆盖动力电池、电机电控、复合材料机身、飞控与传感器；中游为航空器整机制造；下游为通航运营、起降设施、空管调度与维保服务。整机厂需与运营商、地方园区与空管单位协同落地。</p></div>
+      <div class="card"><h3>市场痛点</h3><p>低空飞行法规与空域审批流程仍在完善；起降基础设施不足；单机与运营成本偏高；公众对载人安全与噪声存在接受度问题；续航与载量限制了可服务的出行距离与场景。</p></div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>代表机型</th><th>厂商</th><th>构型路线</th><th>载客定位</th><th>特点概述</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EH216-S</td><td>亿航智能</td><td>纯多旋翼（8 轴 16 桨）</td><td>2 座 · 无人驾驶</td><td>已获 CAAC TC / PC / AC / OC，以景区观光与短途试点运营为主</td></tr>
+          <tr><td>AE200</td><td>沃飞长空</td><td>复合翼</td><td>5 座级（含飞行员）</td><td>兼顾悬停与巡航效率，面向城市及城际通勤场景</td></tr>
+          <tr><td>陆地航母</td><td>小鹏汇天</td><td>分体式陆空两栖</td><td>陆空分体</td><td>地面由智能底盘行驶，飞行舱独立起降，面向个人出行探索</td></tr>
+          <tr><td>Joby S4</td><td>Joby Aviation</td><td>倾转旋翼</td><td>4–5 座级</td><td>美国 UAM 路线，以倾转旋翼过渡段效率为主要技术方向</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">竞品对比为公开资料的定性概述，未列精确性能参数；不同机型适航与运营进展以各自官方及民航主管部门公布信息为准。</p>
+  </section>
+
+  <!-- 7 SWOT -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">07</span><h2>SWOT 综合研判</h2><span class="sec-sub">SWOT Analysis</span></div>
+    <div class="swot">
+      <div class="quad q-s"><h3>S 优势</h3><ul><li>国内首批四证齐全的载人 eVTOL，合规先发；</li><li>无人驾驶 + 全备份冗余架构，安全设计针对性强；</li><li>多旋翼构型简单、垂直起降，场景落地门槛较低；</li><li>已有多地示范飞行与商业运营试点经验。</li></ul></div>
+      <div class="quad q-w"><h3>W 劣势</h3><ul><li>航程、航时与载量有限；</li><li>纯多旋翼巡航效率与速度不占优；</li><li>对气象与起降点依赖度高；</li><li>单机采购与运营成本仍偏高。</li></ul></div>
+      <div class="quad q-o"><h3>O 机会</h3><ul><li>低空经济政策与地方产业园区持续推动；</li><li>城市观光、文旅与应急等场景需求逐步释放；</li><li>电池、传感器与自主飞行技术持续进步；</li><li>UAM 空管与起降设施体系逐步完善。</li></ul></div>
+      <div class="quad q-t"><h3>T 威胁</h3><ul><li>复合翼、倾转旋翼等路线竞争激烈；</li><li>空域开放与适航规则仍存在不确定性；</li><li>一旦发生安全事件将影响公众接受度；</li><li>基础设施与充电保障进度可能滞后。</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 8 适航进展与趋势 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">08</span><h2>适航进展与发展趋势</h2><span class="sec-sub">Certification &amp; Outlook</span></div>
+    <div class="timeline">
+      <div class="tl-node"><div class="tl-date">2023.10</div><h3>型号合格证 TC</h3><p>获 CAAC 颁发型号合格证，为全球无人驾驶载人 eVTOL 领域的重要突破。</p></div>
+      <div class="tl-node"><div class="tl-date">2023.12</div><h3>标准适航证 AC</h3><p>取得标准适航证，成为全球较早获得适航证的载人 eVTOL 机型之一。</p></div>
+      <div class="tl-node"><div class="tl-date">2024.04</div><h3>生产许可证 PC</h3><p>获 CAAC 颁发生产许可证，建立批量生产质量管理与构型一致性控制体系。</p></div>
+      <div class="tl-node"><div class="tl-date">2025.03</div><h3>运营合格证 OC</h3><p>运营航司取得全国首批载人类民用无人驾驶航空器运营合格证，进入商业试运行。</p></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>发展趋势判断</h3>
+      <p>短期看，EH216-S 类多旋翼无人驾驶机型将继续以景区观光、城市示范与政企任务为主要落地场景；中期随着高能量密度电池、多模融合导航与 UAM 协同空管成熟，点对点短途载人通勤的可靠性与经济性有望提升；长期行业将沿"提升巡航效率、扩展运行包线、完善地面基础设施与空域协同"方向演进，多旋翼、复合翼与倾转旋翼等构型将在不同场景中长期并存。</p>
+    </div>
+  </section>
+
+  <!-- 参考资料 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">09</span><h2>参考资料与数据来源</h2></div>
+    <ol class="refs">
+      <li>中国民用航空局：《亿航 EH216-S 型无人驾驶航空器系统专用条件》，<a href="https://app.caac.gov.cn/PHONE/HDJL/YJZJ/202112/P020211203312757258337.pdf">专用条件 PDF</a>。</li>
+      <li>亿航智能官网：EH216-S 产品参数页，<a href="https://www.ehang.com/cn/ehang216s/">ehang.com/cn/ehang216s</a>。</li>
+      <li>亿航智能官网：EH216-S 适航进展，<a href="https://www.ehang.com/cn/ehang216s/airworthiness/">ehang.com/ehang216s/airworthiness</a>。</li>
+      <li>中国民航局中南地区管理局：《中南局颁发全国首张载人无人机的生产许可证》，<a href="http://www.caac.gov.cn/local/ZNGLJ/ZN_DQYW/202404/t20240416_223537.html">caac.gov.cn</a>。</li>
+      <li>人民日报海外版：《未来城市低空交通跃向新高度》（首批载人无人驾驶 eVTOL 运营合格证），<a href="http://paper.people.com.cn/rmrbhwb/pad/content/202511/11/content_30114243.html">people.com.cn</a>。</li>
+      <li>新华网：《"空中的士"飞入现实》，<a href="http://www.news.cn/fortune/20250426/f05823e0f26d42a29804d119429626d8/c.html">news.cn</a>。</li>
+      <li>EHang 投资者关系：EH216-S 型号合格证获得公告，<a href="https://ir.ehang.com/news-releases/news-release-details/ehang-successfully-obtains-type-certificate-eh216-s-passenger/">ir.ehang.com</a>。</li>
+    </ol>
+  </section>
+</div>
+</main>
+
+<!-- ============================================================ -->
+<!-- ==================== 视图二：安全分析 ==================== -->
+<!-- ============================================================ -->
+<main class="view" id="view-safety">
+<div class="wrap">
+
+  <!-- 1 安全目标与边界 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">01</span><h2>安全目标与适航基准</h2><span class="sec-sub">Safety Objectives</span></div>
+    <p class="sec-intro">本部分沿用作业一选题 EH216-S，按系统安全工程思路开展安全分析。载人 eVTOL 的安全目标以适航审定基准为依据：对照 CAAC 针对无人驾驶载人航空器的专用条件，并参考 EASA SC-VTOL 对垂直起降航空器的安全思路，将故障按后果严重程度分级，确保灾难性失效处于极低概率水平并具备故障容错与应急兜底能力。</p>
+    <div class="grid cols-3">
+      <div class="card"><h3>分析对象边界</h3><p>覆盖飞行器本体、推进系统、飞控计算机、感知导航系统、动力电池与能源系统、通信链路、应急救生系统，以及地面指挥站与运营人员构成的运行体系。</p></div>
+      <div class="card"><h3>安全等级思路</h3><p>按功能危害评估（FHA）将故障后果分为轻、中、严重、灾难等级别；对可能导致坠毁或地面人员伤害的灾难级失效，要求冗余设计、故障容错与应急回收措施共同把风险降至可接受水平。</p></div>
+      <div class="card"><h3>分析方法链</h3><p>功能危害评估 → 危害识别（STPA / HAZOP 思路）→ FMEA 故障模式与影响分析 → FTA 故障树分析 → 现有安全设计核对 → 残余风险与改进建议。</p></div>
+    </div>
+  </section>
+
+  <!-- 2 系统层级 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">02</span><h2>系统层级划分</h2><span class="sec-sub">System Decomposition</span></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>层级</th><th>组成</th><th>主要安全职责</th></tr></thead>
+        <tbody>
+          <tr><td>整机级</td><td>EH216-S 载人无人驾驶航空器系统</td><td>安全完成起飞、巡航、降落全程，保障机上人员与地面人员安全</td></tr>
+          <tr><td>推进系统</td><td>电机、螺旋桨、电机驱动器、机臂结构</td><td>提供并维持各轴推力，支撑姿态稳定与推力重分配</td></tr>
+          <tr><td>飞控系统</td><td>冗余飞控计算机、控制软件、输出表决</td><td>姿态与航线控制，故障检测、隔离与控制重构</td></tr>
+          <tr><td>感知导航</td><td>GNSS、视觉、测距传感器及融合算法</td><td>提供定位、姿态与障碍物信息，支撑避障与航线跟踪</td></tr>
+          <tr><td>能源系统</td><td>动力电池组、BMS、高压配电与线束</td><td>可靠供电，监控电池状态，防止过充过放与热失控蔓延</td></tr>
+          <tr><td>通信链路</td><td>机载通信终端、4G/5G 链路、地面站</td><td>保持状态回传与监控调度，链路失效时支持机载自主决策</td></tr>
+          <tr><td>应急救生</td><td>整机降落伞、应急降落程序、结构吸能</td><td>极端失控情况下降低坠地速度与对地面人员的伤害</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3 危害识别 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">03</span><h2>危害识别</h2><span class="sec-sub">Hazard Identification</span></div>
+    <p class="sec-intro">结合 STPA 与 HAZOP 思路，从部件失效、能量危险、信息与通信缺陷、外部环境与人为操作等角度，识别 EH216-S 运行中的典型危险场景：</p>
+    <div class="grid cols-2">
+      <div class="card"><ul>
+        <li>单轴 / 多轴电机停转，推力不足导致姿态扰动；</li>
+        <li>桨叶疲劳、开裂或外来物打击造成桨叶损伤 / 脱落；</li>
+        <li>电池内短路、过充过放引发电芯热失控、起火；</li>
+        <li>高压总线短路、断路或 BMS 误切断导致动力丧失。</li>
+      </ul></div>
+      <div class="card"><ul>
+        <li>GNSS 丢星、定位漂移或视觉 / 测距传感器失效；</li>
+        <li>避障能力下降，与建筑、树木、线缆或其他航空器相撞；</li>
+        <li>与地面站通信中断，远程监控与干预能力丧失；</li>
+        <li>超出气象包线飞行：强风、雷雨、低能见度、鸟击；</li>
+        <li>飞控软件缺陷、航线规划错误或地面录入指令冲突。</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <!-- 4 FMEA -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">04</span><h2>FMEA 故障模式与影响分析</h2><span class="sec-sub">Failure Modes &amp; Effects</span></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>子系统</th><th>故障模式</th><th>主要原因</th><th>局部影响</th><th>整机影响</th><th>现有防护措施</th><th>风险等级</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>推进电机 / 桨组</td><td>单个电机停转、桨叶损伤</td><td>绕组烧毁、驱动器失效、桨叶疲劳或外物打击</td><td>该轴推力下降或丢失</td><td>姿态短暂扰动，剩余轴推力重分配后可维持可控</td><td>8 轴 16 桨分布式冗余；飞控推力重分配；桨叶独立布局</td><td><span class="badge b-mid">中</span></td>
+          </tr>
+          <tr>
+            <td>动力电池组</td><td>电芯内短路 / 热失控起火</td><td>内部缺陷、过充过放、机械损伤、高温环境</td><td>单体起火、电压骤降</td><td>空中起火、动力丧失与坠机风险</td><td>BMS 实时监控；电池分组隔离；隔热阻燃结构；熔断 / 高压断开</td><td><span class="badge b-high">高</span></td>
+          </tr>
+          <tr>
+            <td>飞控计算机</td><td>飞控模块故障、输出错误指令</td><td>硬件失效、软件异常、输入传感器跳变</td><td>控制指令偏差</td><td>姿态失稳，严重时失控</td><td>多套飞控冗余 + 多数表决；Fail-Safe 接管与自主应急降落</td><td><span class="badge b-mid">中</span></td>
+          </tr>
+          <tr>
+            <td>导航感知</td><td>定位丢失 / 避障失效</td><td>卫星遮挡干扰、镜头污染、测距传感器故障</td><td>定位或环境感知信息缺失</td><td>航线偏离、撞上障碍物风险</td><td>视觉 + 测距 + GNSS 多传感器融合冗余；预置备降航线</td><td><span class="badge b-mid">中</span></td>
+          </tr>
+          <tr>
+            <td>通信链路</td><td>与地面站通信中断</td><td>遮挡、射频干扰、链路设备故障</td><td>地面失去实时监控与遥控链路</td><td>远程干预能力丧失</td><td>链路冗余；机载自主飞行继续执行；失联后自主返航 / 就近降落程序</td><td><span class="badge b-mid">中</span></td>
+          </tr>
+          <tr>
+            <td>机体结构</td><td>结构损伤、机臂或起落架受损</td><td>疲劳累积、鸟击、重载冲击、着陆粗暴</td><td>局部结构强度下降</td><td>悬停稳定性与安全裕度降低</td><td>碳纤维机体；定期定检维护；鸟击避让与着陆载荷限制</td><td><span class="badge b-mid">中</span></td>
+          </tr>
+          <tr>
+            <td>外部环境</td><td>超出气象包线 / 鸟击外物撞击</td><td>大风、雷雨、低能见度、空域冲突</td><td>气动扰动、能见度下降</td><td>超出设计包线，被迫应急处置</td><td>气象放行限制；飞行包线保护；备降 / 返航程序；空中避让</td><td><span class="badge b-high">高</span></td>
+          </tr>
+          <tr>
+            <td>软件与任务规划</td><td>航线错误、指令冲突</td><td>算法缺陷、地面数据录入错误、规划校验不足</td><td>航线偏离或进入危险空域</td><td>误入限制空域或接近障碍</td><td>航线地面复核与仿真验证；审批后执行；自动驾驶限制危险人工操作</td><td><span class="badge b-mid">中</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">风险等级为基于故障后果与现有防护措施的定性研判（高 / 中 / 低），用于课程作业中的相对比较，不代表适航审定中的官方概率评级。</p>
+  </section>
+
+  <!-- 5 FTA -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">05</span><h2>故障树分析（FTA）</h2><span class="sec-sub">Fault Tree</span></div>
+    <p class="sec-intro">以"载人 eVTOL 空中失控坠地"为顶事件，向下分解为推进、飞控、能源、导航感知与外部 / 人为五类中间事件，再列到底层失效原因：</p>
+    <div class="fta">
+      <div class="fta-tree">
+        <div class="fta-top"><div class="fta-event">顶事件：空中失控 / 坠地</div></div>
+        <div class="fta-gate">OR</div>
+        <div class="fta-level">
+          <div class="fta-branch">
+            <h4>A 推进失效</h4>
+            <ul><li>A1 单 / 多电机停转</li><li>A2 桨叶断裂脱落</li><li>A3 电机驱动器失效</li></ul>
+          </div>
+          <div class="fta-branch">
+            <h4>B 飞控失效</h4>
+            <ul><li>B1 飞控计算机故障</li><li>B2 控制软件异常</li><li>B3 传感器信息矛盾未被表决识别</li></ul>
+          </div>
+          <div class="fta-branch">
+            <h4>C 能源失效</h4>
+            <ul><li>C1 电池热失控起火</li><li>C2 高压总线短路 / 断电</li><li>C3 BMS 误切断供电</li></ul>
+          </div>
+          <div class="fta-branch">
+            <h4>D 导航感知失效</h4>
+            <ul><li>D1 GNSS 丢星 / 漂移</li><li>D2 避障传感器失效</li><li>D3 多源融合定位失效</li></ul>
+          </div>
+          <div class="fta-branch">
+            <h4>E 外部 / 人为因素</h4>
+            <ul><li>E1 超出气象包线</li><li>E2 鸟击 / 外物撞击</li><li>E3 地面站指令错误</li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">故障树为课程分析示意：各中间事件之间为"或"关系，任一类别底层事件叠加防护失效时均可能向上传导至顶事件；实际审定中需结合可靠性数据计算各底事件概率与割集。</p>
+  </section>
+
+  <!-- 6 现有安全设计 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">06</span><h2>现有安全设计分析</h2><span class="sec-sub">Built-in Safety</span></div>
+    <div class="safe-list">
+      <div class="safe-item">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><h3>关键部件全备份冗余</h3><p>飞控、各类传感器、动力系统与电池等关键飞行部件采用备份设计，单一部件故障时备份模块无缝接管，维持平稳飞行。</p></div>
+      </div>
+      <div class="safe-item">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg></div>
+        <div><h3>多飞控表决机制</h3><p>配置多套飞控并通过表决机制比对输出，抑制单一通道异常指令，保障复杂场景下控制结果一致、稳定。</p></div>
+      </div>
+      <div class="safe-item">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 22a8 8 0 008-8c0-3-2-5-4-6"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <div><h3>Fail-Safe 健康监测</h3><p>飞控内置故障安全系统，实时监测航空器健康状态，智能判断继续飞行或执行应急就近降落，而非依赖人工临场反应。</p></div>
+      </div>
+      <div class="safe-item">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3C8 6 6 9 6 13a6 6 0 0012 0c0-4-2-7-6-10z"/><path d="M12 13v7"/></svg></div>
+        <div><h3>整机降落伞应急回收</h3><p>在极端完全失控的兜底场景下配备整机降落伞，降低坠地速度，减轻对机上人员与地面行人的伤害。</p></div>
+      </div>
+      <div class="safe-item">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div>
+        <div><h3>多传感器冗余感知</h3><p>定位与环境感知采用多传感器组合，关键测量通道互为备份，降低单一传感器失效造成的信息缺口。</p></div>
+      </div>
+      <div class="safe-item">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 10l8-6 8 6M6 9v10h12V9"/></svg></div>
+        <div><h3>电池分组隔离与热监控</h3><p>电池分组布置并由 BMS 监控温度与电气状态，配合隔热与断开设计，限制单体异常向整组蔓延。</p></div>
+      </div>
+      <div class="safe-item">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 17l6-6-6-6M12 17h8"/></svg></div>
+        <div><h3>自主飞行规避人为失误</h3><p>按预设航线自动驾驶，避免驾驶员操作失误与临场判断偏差；地面指挥平台全程监控并保留调度与干预能力。</p></div>
+      </div>
+      <div class="safe-item">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+        <div><h3>轻量化机体与构型容错</h3><p>碳纤维机体减重并提升结构强度；多旋翼分散布置使局部动力损失可由其余轴补偿，提升构型容错能力。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 残余风险与建议 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">07</span><h2>残余风险与改进建议</h2><span class="sec-sub">Residual Risk</span></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>残余风险</th><th>风险说明</th><th>改进方向建议</th></tr></thead>
+        <tbody>
+          <tr><td>电池热失控</td><td>单体热失控向相邻电芯蔓延的阻断能力、机载灭火 / 抑制手段仍需加强，是载人电动航空器的高风险项。</td><td>强化隔热与热蔓延阻断结构，完善可燃气体排放与探测，研究机载灭火 / 抑火装置，提升 BMS 早期预警。</td></tr>
+          <tr><td>城市峡谷导航感知</td><td>高层建筑遮挡导致卫星定位漂移，视觉 / 测距传感器在雨雾、暗光下可靠性下降。</td><td>发展视觉、激光、惯性与 GNSS 紧组合的多模融合导航，提升遮挡与退化环境下的定位连续性。</td></tr>
+          <tr><td>密集城区空域冲突</td><td>多机运行与地面障碍物、其他航空器之间存在相撞风险，依赖空管协同与机载防撞。</td><td>引入 UTM / UAM 协同空域管理，完善机载空中防撞与航线冲突解脱机制，统一多机调度规则。</td></tr>
+          <tr><td>恶劣天气运行包线</td><td>大风、降雨、低能见度下气动稳定性与感知可靠性受限，当前运行气象条件较窄。</td><td>补充气象敏感性验证与环境感知能力，明确不同天气下的放行标准与备降策略。</td></tr>
+          <tr><td>健康状态预测不足</td><td>部件性能衰减、电池循环老化多依赖定期检修，缺乏在轨趋势预警。</td><td>建设机载健康管理（PHM）与预测性维护体系，记录关键部件寿命曲线并支持按需检修。</td></tr>
+          <tr><td>噪声与公众接受度</td><td>旋翼噪声影响起降点周边居民，安全事件会直接影响公众对载人 eVTOL 的信任。</td><td>优化桨叶与降噪设计，合理布局起降点；运行数据与安全记录公开透明，逐步建立公众信任。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 8 安全结论 -->
+  <section class="section">
+    <div class="conclusion">
+      <h2>安全分析结论</h2>
+      <p>EH216-S 采用无人驾驶 + 全备份冗余 + Fail-Safe 自主决策 + 整机降落伞兜底的安全思路，并已通过 CAAC 型号合格、生产许可与适航审定，在多旋翼载人 eVTOL 中处于合规先行位置。其主要风险集中在动力电池热失控、城市环境下的导航感知可靠性、密集城区空域冲突以及恶劣天气运行限制。后续应通过多模融合导航、热失控阻断与抑制、协同防撞、机载健康管理等手段持续降低残余风险，并在明确的空域、起降点与气象包线内逐步扩大商业运行范围。</p>
+    </div>
+  </section>
+
+  <!-- 参考资料 -->
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">09</span><h2>参考资料与数据来源</h2></div>
+    <ol class="refs">
+      <li>中国民用航空局：《亿航 EH216-S 型无人驾驶航空器系统专用条件》，<a href="https://app.caac.gov.cn/PHONE/HDJL/YJZJ/202112/P020211203312757258337.pdf">专用条件 PDF</a>。</li>
+      <li>亿航智能官网：EH216-S 产品安全设计与参数说明，<a href="https://www.ehang.com/cn/ehang216s/">ehang.com/cn/ehang216s</a>。</li>
+      <li>人民日报：《"空中的士"飞入现实》（关键部件全备份与降落伞兜底设计报道），<a href="https://www.peopleapp.com/column/30048910736-500006226346">peopleapp.com</a>。</li>
+      <li>中国民航局中南地区管理局：载人无人机生产许可证审定情况，<a href="http://www.caac.gov.cn/local/ZNGLJ/ZN_DQYW/202404/t20240416_223537.html">caac.gov.cn</a>。</li>
+      <li>系统安全工程方法参考：功能危害评估（FHA）、故障模式与影响分析（FMEA）、故障树分析（FTA）、STPA / HAZOP 危害识别等课程讲授方法。</li>
+    </ol>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">本页面为《飞行汽车技术基础》《Automated Vehicles Safety》课程作业，选题为亿航智能 EH216-S；页面数据来自公开适航文件、企业官网与公开新闻报道，安全分析结论为课程性质的定性研判。</div>
+</footer>
+
+<script>
+(function(){
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  var views = { research: document.getElementById('view-research'), safety: document.getElementById('view-safety') };
+
+  function activate(key){
+    if(!views[key]){ key = 'research'; }
+    Object.keys(views).forEach(function(k){
+      views[k].classList.toggle('active', k === key);
+    });
+    buttons.forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-view') === key);
+    });
+    if(history.replaceState){ history.replaceState(null, '', '#' + key); }
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      activate(btn.getAttribute('data-view'));
+    });
+  });
+
+  function fromHash(){
+    var h = (location.hash || '').replace('#','');
+    activate(h === 'safety' ? 'safety' : 'research');
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
